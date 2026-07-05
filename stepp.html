@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>STEPA — Alive Desert</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+background:#050507;
+font-family: monospace;
+touch-action:none;
+}
+
+/* subtle wind layer */
+@keyframes wind{
+0%{transform:translate(0px,0px);}
+50%{transform:translate(2px,-2px);}
+100%{transform:translate(0px,0px);}
+}
+
+svg{
+width:100vw;
+height:100vh;
+display:block;
+animation:wind 6s infinite ease-in-out;
+}
+
+/* WORLD */
+.ink{
+fill:none;
+stroke:#e6e6e6;
+stroke-width:2.2;
+opacity:.85;
+}
+
+/* HIT ZONES */
+.hit{
+fill:transparent;
+pointer-events:all;
+cursor:pointer;
+}
+
+/* STARS (breathing) */
+.star{
+fill:#ddd;
+opacity:.85;
+animation:starPulse 4s infinite ease-in-out;
+}
+
+@keyframes starPulse{
+0%{opacity:.5;}
+50%{opacity:1;}
+100%{opacity:.6;}
+}
+
+/* FIRE (alive flicker) */
+.fire{
+fill:#bbb;
+filter:drop-shadow(0 0 10px rgba(255,255,255,.15));
+animation:fireFlicker .8s infinite alternate;
+}
+
+@keyframes fireFlicker{
+0%{transform:scale(1);}
+100%{transform:scale(1.15);}
+}
+
+/* NOMAD breathing */
+#nomad{
+transform-origin:300px 380px;
+animation:breathe 3.5s infinite ease-in-out;
+}
+
+@keyframes breathe{
+0%{transform:translateY(0px);}
+50%{transform:translateY(-4px);}
+100%{transform:translateY(0px);}
+}
+
+/* TENT subtle alive motion */
+#tent{
+transform-origin:700px 420px;
+animation:tentMove 8s infinite ease-in-out;
+}
+
+@keyframes tentMove{
+0%{transform:rotate(0deg);}
+50%{transform:rotate(0.6deg);}
+100%{transform:rotate(0deg);}
+}
+
+/* TEXT */
+.float{
+position:absolute;
+color:#e6e6e6;
+font-size:14px;
+opacity:.9;
+animation:rise 2.2s ease forwards;
+pointer-events:none;
+}
+
+@keyframes rise{
+0%{transform:translateY(0);opacity:1;}
+100%{transform:translateY(-60px);opacity:0;}
+}
+
+</style>
+</head>
+
+<body>
+
+<svg viewBox="0 0 1000 600">
+
+<!-- SKY -->
+<rect width="1000" height="600" fill="#050507"/>
+
+<!-- STARS -->
+<circle class="star" cx="120" cy="90" r="6"/>
+<circle class="star" cx="300" cy="120" r="7"/>
+<circle class="star" cx="500" cy="70" r="8"/>
+<circle class="star" cx="820" cy="120" r="9"/>
+<circle class="star" cx="650" cy="160" r="6"/>
+<circle class="star" cx="200" cy="200" r="7"/>
+<circle class="star" cx="400" cy="220" r="6"/>
+
+<!-- MOON -->
+<circle cx="820" cy="120" r="45" fill="#ddd" opacity="0.12"/>
+
+<!-- DUNES -->
+<path class="ink" d="M0 420 C180 360, 380 490, 600 420 C820 350, 900 460, 1000 410"/>
+
+<!-- FIRE -->
+<circle id="fireHit" class="hit" cx="500" cy="420" r="50"/>
+<circle id="fire" class="fire" cx="500" cy="420" r="12"/>
+
+<text x="515" y="415" fill="#ddd" opacity=".7">🔥 fire</text>
+
+<!-- TENT -->
+<g id="tentHit" class="hit">
+<path class="ink" d="M650 450 L700 320 L750 450 Z"/>
+</g>
+
+<g id="tent">
+<path class="ink" d="M650 450 L700 320 L750 450 Z"/>
+<path class="ink" d="M700 320 L700 450" opacity=".5"/>
+</g>
+
+<text x="760" y="420" fill="#ddd" opacity=".7">⛺ tent</text>
+
+<!-- NOMAD -->
+<g id="nomadHit" class="hit">
+<circle cx="300" cy="380" r="50"/>
+</g>
+
+<g id="nomad">
+<circle cx="300" cy="360" r="10" class="ink"/>
+<path class="ink" d="M300 370 L300 420"/>
+<path class="ink" d="M300 390 L280 410"/>
+<path class="ink" d="M300 390 L320 410"/>
+</g>
+
+<text x="320" y="350" fill="#ddd" opacity=".7">🧍 nomad</text>
+
+</svg>
+
+<script>
+
+let ctx;
+
+/* AUDIO (more alive layering) */
+function tone(type){
+
+if(!ctx)
+ctx=new (window.AudioContext||window.webkitAudioContext)();
+
+const o=ctx.createOscillator();
+const g=ctx.createGain();
+
+let f=200;
+let d=0.12;
+
+switch(type){
+case "fire": f=110; d=0.2; break;
+case "tent": f=80; d=0.25; break;
+case "nomad": f=240; d=0.1; break;
+case "star": f=800; d=0.07; break;
+case "steppa": f=420; d=0.4; break;
+}
+
+o.frequency.value=f;
+g.gain.value=0.05;
+
+o.connect(g);
+g.connect(ctx.destination);
+
+o.start();
+o.stop(ctx.currentTime+d);
+}
+
+/* FLOAT TEXT */
+function float(text,x,y){
+
+const d=document.createElement("div");
+d.className="float";
+d.textContent=text;
+d.style.left=x+"px";
+d.style.top=y+"px";
+
+document.body.appendChild(d);
+setTimeout(()=>d.remove(),2200);
+}
+
+/* FIRE CLICK */
+document.getElementById("fireHit").addEventListener("pointerdown",(e)=>{
+tone("fire");
+float("🔥 fire is alive",e.clientX,e.clientY);
+});
+
+/* TENT CLICK (rare STEPA event) */
+document.getElementById("tentHit").addEventListener("pointerdown",(e)=>{
+tone("tent");
+
+if(Math.random()<0.15){
+float("🍺 STEPA BAR EXARCHEIA appears",e.clientX,e.clientY);
+tone("steppa");
+}else{
+float("⛺ tent breathes with wind",e.clientX,e.clientY);
+}
+});
+
+/* NOMAD CLICK */
+document.getElementById("nomadHit").addEventListener("pointerdown",(e)=>{
+tone("nomad");
+
+const r=[
+"dust remembers you",
+"movement is thinking",
+"STEPA echo inside bones",
+"wind becomes body"
+];
+
+float(r[Math.floor(Math.random()*r.length)],e.clientX,e.clientY);
+});
+
+/* STARS CLICK */
+document.querySelectorAll(".star").forEach(s=>{
+s.addEventListener("pointerdown",(e)=>{
+tone("star");
+
+const r=[
+"✨ STEPA",
+"✨ sand animal awakens",
+"✨ sky is breathing",
+"✨ direction dissolves"
+];
+
+float(r[Math.floor(Math.random()*r.length)],e.clientX,e.clientY);
+});
+});
+
+/* SPONTANEOUS WORLD WHISPERS */
+setInterval(()=>{
+if(Math.random()<0.25){
+const whispers=[
+"STEPA is listening",
+"wind writes names",
+"nothing is stable",
+"you are still walking"
+];
+
+float(
+whispers[Math.floor(Math.random()*whispers.length)],
+Math.random()*900,
+Math.random()*500
+);
+}
+},3000);
+
+</script>
+
+</body>
+</html>
