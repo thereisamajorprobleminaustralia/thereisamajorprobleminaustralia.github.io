@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STEPA BAR</title>
+
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #f3ead7;
+    font-family: "Courier New", monospace;
+    color: #3b2f2a;
+  }
+
+  #ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px 30px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  #title {
+    font-size: 28px;
+    letter-spacing: 6px;
+  }
+
+  #subtitle {
+    font-size: 14px;
+    opacity: 0.7;
+    margin-top: 6px;
+    max-width: 520px;
+  }
+
+  .label {
+    position: absolute;
+    font-size: 14px;
+    letter-spacing: 3px;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  #fireLabel { top: 120px; left: 60px; }
+  #peopleLabel { top: 200px; right: 80px; }
+  #tentLabel { bottom: 180px; right: 120px; }
+  #foodLabel { bottom: 80px; left: 80px; }
+
+  #scene {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+
+  .sketch {
+    fill:none;
+    stroke:#3b2f2a;
+    stroke-width:6;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+
+  text {
+    font-family: "Courier New", monospace;
+    font-size: 72px;
+    letter-spacing: 8px;
+    fill:#3b2f2a;
+    user-select: none;
+  }
+
+  .draggable { cursor: grab; }
+</style>
+</head>
+
+<body>
+
+<!-- ===== UI ===== -->
+<div id="ui">
+  <div id="title">STEPA BAR</div>
+  <div id="subtitle">
+    desert tent bar — drag the world, enter the tent, listen to wind, discover hidden location
+  </div>
+</div>
+
+<div id="fireLabel" class="label">FIRE → warmth / sound / memory</div>
+<div id="peopleLabel" class="label">PEOPLE → wandering / gathering</div>
+<div id="tentLabel" class="label">TENT → inside / silence / dry air</div>
+<div id="foodLabel" class="label">FOOD → shared survival table</div>
+
+<!-- ===== SVG WORLD ===== -->
+<svg id="scene" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
+
+<g id="viewport">
+
+<!-- ================= OUTSIDE ================= -->
+<g id="outside">
+
+  <path class="sketch"
+    d="M0 430 C200 410, 400 470, 600 430 C800 390, 900 420, 1000 410"/>
+
+  <circle cx="850" cy="120" r="60" class="sketch"/>
+
+  <g id="steps">
+    <rect class="sketch draggable" x="180" y="450" width="80" height="18"/>
+    <rect class="sketch draggable" x="270" y="430" width="80" height="18"/>
+    <rect class="sketch draggable" x="360" y="450" width="80" height="18"/>
+    <rect class="sketch draggable" x="450" y="430" width="80" height="18"/>
+  </g>
+
+  <g class="draggable" transform="translate(120,330)">
+    <path class="sketch"
+      d="M0 80 C20 20, 80 10, 120 40 C150 70, 130 120, 70 130 C30 135, 10 110, 0 80 Z"/>
+  </g>
+
+  <g class="draggable" transform="translate(420,300)">
+    <circle class="sketch" cx="40" cy="20" r="12"/>
+    <path class="sketch" d="M40 32 L40 90"/>
+    <path class="sketch" d="M40 50 L20 70"/>
+    <path class="sketch" d="M40 50 L60 70"/>
+    <path class="sketch" d="M40 90 L25 120"/>
+    <path class="sketch" d="M40 90 L55 120"/>
+  </g>
+
+  <g class="draggable" transform="translate(200,300)">
+    <path class="sketch"
+      d="M10 60 C30 20, 80 20, 100 50 C120 70, 110 110, 80 120
+         C60 130, 40 120, 30 100 C20 85, 5 80, 10 60 Z"/>
+  </g>
+
+  <g class="draggable" transform="translate(600,360)">
+    <path class="sketch"
+      d="M10 50 C30 20, 70 20, 90 40 C110 60, 100 90, 80 100
+         C60 110, 30 100, 20 80 C10 70, 5 65, 10 50 Z"/>
+  </g>
+
+  <g class="draggable" id="tent" transform="translate(650,310)">
+    <path class="sketch" d="M0 120 L70 10 L140 120 Z"/>
+    <path class="sketch" d="M70 10 L70 120"/>
+    <path class="sketch" d="M30 120 L70 40 L110 120"/>
+  </g>
+
+  <text x="330" y="520">STEPA</text>
+
+</g>
+
+<!-- ================= INSIDE TENT ================= -->
+<g id="insideTent" visibility="hidden">
+
+  <path class="sketch" d="M200 500 Q500 100 800 500"/>
+  <path class="sketch" d="M250 500 Q500 200 750 500" opacity="0.5"/>
+
+  <text x="300" y="260" id="insideText">DRY INSIDE</text>
+
+  <!-- ADDRESS CARD -->
+  <g id="addressCard" transform="translate(240,250)" visibility="hidden" style="cursor:pointer;">
+    <rect x="0" y="0" width="520" height="160"
+          fill="none" stroke="#3b2f2a" stroke-width="5"/>
+
+    <text x="20" y="60" font-size="26">STEPA BAR</text>
+
+    <text x="20" y="100" font-size="18">
+      ~ Street Name XXX, Psyrri Area, Athens
+    </text>
+
+    <text x="20" y="135" font-size="14" opacity="0.7">
+      hidden desert tent location
+    </text>
+  </g>
+
+  <g id="backBtn" style="cursor:pointer;">
+    <rect x="40" y="40" width="120" height="50"
+          fill="none" stroke="#3b2f2a"/>
+    <text x="55" y="78" font-size="24">BACK</text>
+  </g>
+
+</g>
+
+</g>
+</svg>
+
+<script>
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audio = new AudioCtx();
+
+function blip(freq = 200, time = 0.05, type = "sine", vol = 0.05) {
+  const o = audio.createOscillator();
+  const g = audio.createGain();
+
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.value = vol;
+
+  o.connect(g);
+  g.connect(audio.destination);
+
+  o.start();
+  o.stop(audio.currentTime + time);
+}
+
+// wind
+function wind() {
+  const bufferSize = 2 * audio.sampleRate;
+  const buffer = audio.createBuffer(1, bufferSize, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * 0.03;
+  }
+
+  const src = audio.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+
+  const filter = audio.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 180;
+
+  src.connect(filter);
+  filter.connect(audio.destination);
+
+  src.start();
+}
+wind();
+
+const svg = document.getElementById("scene");
+const viewport = document.getElementById("viewport");
+
+const outside = document.getElementById("outside");
+const inside = document.getElementById("insideTent");
+const tent = document.getElementById("tent");
+const backBtn = document.getElementById("backBtn");
+const addressCard = document.getElementById("addressCard");
+const insideText = document.getElementById("insideText");
+
+let scale = 1;
+let originX = 0;
+let originY = 0;
+
+// zoom
+svg.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  scale *= (e.deltaY < 0 ? 1.1 : 0.9);
+  updateCamera();
+});
+
+// pan
+let panning = false;
+let start = {x:0,y:0};
+
+svg.addEventListener("mousedown", (e) => {
+  if (e.target.closest(".draggable")) return;
+  panning = true;
+  start.x = e.clientX - originX;
+  start.y = e.clientY - originY;
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!panning) return;
+  originX = e.clientX - start.x;
+  originY = e.clientY - start.y;
+  updateCamera();
+});
+
+document.addEventListener("mouseup", () => panning = false);
+
+function updateCamera() {
+  viewport.setAttribute("transform",
+    `translate(${originX},${originY}) scale(${scale})`
+  );
+}
+
+// ENTER TENT
+tent.addEventListener("click", (e) => {
+  e.stopPropagation();
+  blip(120, 0.2, "sine", 0.06);
+
+  outside.setAttribute("visibility", "hidden");
+  inside.setAttribute("visibility", "visible");
+
+  addressCard.setAttribute("visibility", "hidden");
+  insideText.textContent = "DRY INSIDE";
+});
+
+// BACK
+backBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  inside.setAttribute("visibility", "hidden");
+  outside.setAttribute("visibility", "visible");
+  addressCard.setAttribute("visibility", "hidden");
+});
+
+// SHOW ADDRESS (FIXED + CLEAR)
+inside.addEventListener("click", (e) => {
+  if (e.target.closest("#backBtn")) return;
+
+  const hidden = addressCard.getAttribute("visibility") === "hidden";
+  addressCard.setAttribute("visibility", hidden ? "visible" : "hidden");
+
+  insideText.textContent = hidden ? "LOCATION FOUND" : "DRY INSIDE";
+
+  blip(260, 0.05, "triangle", 0.03);
+});
+
+let active = null;
+let lastX = 0;
+let lastY = 0;
+
+document.querySelectorAll(".draggable").forEach(el => {
+  el.addEventListener("mousedown", (e) => {
+    active = el;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    e.stopPropagation();
+  });
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!active) return;
+
+  const dx = (e.clientX - lastX) / scale;
+  const dy = (e.clientY - lastY) / scale;
+
+  lastX = e.clientX;
+  lastY = e.clientY;
+
+  const t = active.getAttribute("transform") || "";
+  const match = t.match(/translate\(([-0-9.]+),([-\d.]+)\)/);
+
+  let x = 0, y = 0;
+  if (match) {
+    x = parseFloat(match[1]);
+    y = parseFloat(match[2]);
+  }
+
+  active.setAttribute("transform", `translate(${x + dx},${y + dy})`);
+
+  if (Math.abs(dx) + Math.abs(dy) > 0.4) {
+    blip(90, 0.02, "square", 0.01);
+  }
+});
+
+document.addEventListener("mouseup", () => active = null);
+</script>
+
+</body>
+</html>

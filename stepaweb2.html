@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STEPA BAR — LIVING SYMBOL WORLD</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#f3ead7;
+  font-family:"Courier New", monospace;
+  transition: background 0.8s ease;
+}
+
+#ui{
+  position:absolute;
+  top:0;left:0;
+  padding:20px 30px;
+  z-index:10;
+  pointer-events:none;
+}
+
+#title{font-size:28px;letter-spacing:6px;}
+#subtitle{font-size:14px;opacity:0.7;}
+
+svg{width:100vw;height:100vh;}
+
+.sketch{
+  fill:none;
+  stroke:#3b2f2a;
+  stroke-width:6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.clickable{cursor:pointer;}
+
+.memoryDot{
+  fill:#3b2f2a;
+  opacity:0.25;
+}
+
+/* 🌟 FLOATING MYTH TEXT */
+.myth{
+  position:absolute;
+  font-family:"Courier New";
+  font-size:16px;
+  color:#3b2f2a;
+  pointer-events:none;
+  animation: floatUp 2s ease forwards;
+}
+
+@keyframes floatUp{
+  0%{transform:translateY(0);opacity:1;}
+  100%{transform:translateY(-80px);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  <div id="title">STEPA BAR 🌙</div>
+  <div id="subtitle" id="info">click to reveal living desert symbols</div>
+</div>
+
+<svg viewBox="0 0 1000 600">
+
+<g id="memory"></g>
+
+<path class="sketch"
+  d="M0 430 C200 410,400 470,600 430 C800 390,900 420,1000 410"/>
+
+<!-- 🔥 FIRE -->
+<g id="fire" class="clickable">
+  <circle cx="500" cy="420" r="20" class="sketch"/>
+</g>
+
+<!-- 🧍 HUMAN -->
+<g id="human" class="clickable">
+  <circle cx="300" cy="360" r="10" class="sketch"/>
+</g>
+
+<!-- 🪨 ROCK -->
+<path id="rock" class="sketch clickable"
+  d="M650 420 C670 360,740 360,760 420 C740 470,670 470,650 420"/>
+
+<!-- 🪑 BENCH -->
+<g id="bench" class="clickable">
+  <path class="sketch" d="M200 460 L400 460"/>
+</g>
+
+<circle id="sky" cx="850" cy="120" r="40" class="sketch"/>
+
+</svg>
+
+<script>
+
+const memory=document.getElementById("memory");
+const sky=document.getElementById("sky");
+
+/* 🌟 VISUAL MYTH POPUP */
+function myth(text,x,y){
+  const d=document.createElement("div");
+  d.className="myth";
+  d.textContent=text;
+  d.style.left=x+"px";
+  d.style.top=y+"px";
+  document.body.appendChild(d);
+
+  setTimeout(()=>d.remove(),2000);
+}
+
+/* 🧠 DOT MEMORY */
+function dot(x,y){
+  const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",x);
+  c.setAttribute("cy",y);
+  c.setAttribute("r",3);
+  c.setAttribute("fill","#3b2f2a");
+  c.setAttribute("opacity","0.25");
+  memory.appendChild(c);
+}
+
+/* 🔥 FIRE */
+document.getElementById("fire").onclick=(e)=>{
+  dot(500,420);
+  myth("🔥 fire remembers you",e.clientX,e.clientY);
+  document.body.style.background="#f2d7b5";
+  setTimeout(()=>document.body.style.background="#f3ead7",600);
+};
+
+/* 🧍 HUMAN → ADDRESS (NOW CLEARLY VISIBLE) */
+document.getElementById("human").onclick=(e)=>{
+  dot(300,360);
+  myth("📍 STEPA BAR — Psyrri, Athens",e.clientX,e.clientY);
+  document.body.style.background="#e8d7b8";
+  setTimeout(()=>document.body.style.background="#f3ead7",800);
+};
+
+/* 🪨 ROCK */
+document.getElementById("rock").onclick=(e)=>{
+  dot(700,420);
+  myth("🪨 ancient desert memory",e.clientX,e.clientY);
+  document.body.style.filter="contrast(1.2)";
+  setTimeout(()=>document.body.style.filter="none",500);
+};
+
+/* 🪑 BENCH → SUN / MOON */
+let mode=0;
+document.getElementById("bench").onclick=(e)=>{
+  mode++;
+
+  if(mode%2===0){
+    sky.setAttribute("fill","none");
+    myth("☀️ sun rises",e.clientX,e.clientY);
+    document.body.style.background="#f3ead7";
+  }else{
+    sky.setAttribute("fill","#3b2f2a");
+    myth("🌙 moon appears",e.clientX,e.clientY);
+    document.body.style.background="#d8c6a6";
+  }
+
+  dot(250,460);
+};
+
+/* 🌪 ALWAYS VISIBLE SAND FEEDBACK */
+setInterval(()=>{
+  if(Math.random()>0.85){
+    myth("🌪 wind shifts the desert",600,200);
+    document.body.style.opacity="0.92";
+    setTimeout(()=>document.body.style.opacity="1",300);
+  }
+},5000);
+
+</script>
+
+</body>
+</html>
