@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STEPA BAR — NIGHT WORLD</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#0b0f1a;
+  font-family:"Courier New", monospace;
+  color:#e7dcc7;
+}
+
+/* UI */
+#ui{
+  position:absolute;
+  top:15px;
+  left:20px;
+  z-index:10;
+  pointer-events:none;
+}
+
+#title{
+  font-size:34px;
+  letter-spacing:10px;
+  color:#e7dcc7;
+}
+
+#subtitle{
+  font-size:13px;
+  opacity:0.7;
+}
+
+/* corners */
+.corner{
+  position:absolute;
+  font-size:12px;
+  opacity:0.7;
+  z-index:20;
+  color:#e7dcc7;
+}
+
+#tl{top:10px;left:10px;}
+#tr{top:10px;right:10px;}
+#bl{bottom:10px;left:10px;}
+#br{bottom:10px;right:10px;}
+
+/* SVG */
+svg{
+  width:100vw;
+  height:100vh;
+  touch-action:none;
+}
+
+.sketch{
+  fill:none;
+  stroke:#e7dcc7;
+  stroke-width:3;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:0.9;
+}
+
+.clickable{
+  cursor:pointer;
+  transition: transform 1.2s ease;
+}
+
+.clickable:hover{
+  transform: scale(1.05);
+}
+
+/* stars */
+.star{
+  fill:#fff3c4;
+  opacity:0.8;
+  transition: transform 1s ease, opacity 1s ease;
+}
+
+/* STEPA LORE TEXT */
+.lore{
+  fill:#e7dcc7;
+  opacity:0.6;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  <div id="title">STEPA 🌙</div>
+  <div id="subtitle">nomadic memory under stars</div>
+</div>
+
+<div class="corner" id="tl">🔥 fire = memory</div>
+<div class="corner" id="tr">✨ stars = paths</div>
+<div class="corner" id="bl">🏜️ desert = silence</div>
+<div class="corner" id="br">⛺ tent = home</div>
+
+<svg viewBox="0 0 1000 600">
+
+<!-- SKY -->
+<rect width="1000" height="600" fill="#0b0f1a"/>
+
+<!-- STARS -->
+<circle class="star clickable" cx="120" cy="80" r="3" id="s1"/>
+<circle class="star clickable" cx="300" cy="140" r="2.5" id="s2"/>
+<circle class="star clickable" cx="500" cy="60" r="3.5" id="s3"/>
+<circle class="star clickable" cx="720" cy="120" r="2.5" id="s4"/>
+<circle class="star clickable" cx="860" cy="90" r="3" id="s5"/>
+<circle class="star clickable" cx="650" cy="200" r="2.5" id="s6"/>
+
+<!-- STEPA TEXT IN WORLD -->
+<text x="200" y="320" class="lore">STEPA LIFE: fire travels slower than people</text>
+<text x="200" y="350" class="lore">STEPA LIFE: stars are maps without paper</text>
+<text x="200" y="380" class="lore">STEPA LIFE: the desert never repeats a memory</text>
+
+<!-- GROUND -->
+<path class="sketch"
+  d="M0 420 C200 410,400 460,600 420 C800 380,900 420,1000 400"/>
+
+<!-- FIRE -->
+<circle id="fire" cx="520" cy="420" r="18" class="sketch clickable"/>
+
+<!-- TENT -->
+<g id="tent" class="clickable">
+  <path class="sketch" d="M650 440 L700 300 L750 440 Z"/>
+</g>
+
+<!-- NOMAD MAN -->
+<g id="man" class="clickable">
+  <circle cx="380" cy="360" r="10" class="sketch"/>
+  <path class="sketch" d="M380 370 L380 420"/>
+  <path class="sketch" d="M380 390 L360 410"/>
+  <path class="sketch" d="M380 390 L400 410"/>
+</g>
+
+</svg>
+
+<script>
+
+/* ================= AUDIO ================= */
+const audio = new (window.AudioContext||window.webkitAudioContext)();
+
+function wind(){
+  const buffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);
+  const data=buffer.getChannelData(0);
+
+  for(let i=0;i<data.length;i++){
+    data[i]=(Math.random()*2-1)*0.02;
+  }
+
+  const src=audio.createBufferSource();
+  src.buffer=buffer;
+  src.loop=true;
+
+  const filter=audio.createBiquadFilter();
+  filter.frequency.value=90;
+
+  src.connect(filter);
+  filter.connect(audio.destination);
+  src.start();
+}
+
+function drone(){
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+
+  o.frequency.value=60;
+  g.gain.value=0.02;
+
+  o.connect(g);
+  g.connect(audio.destination);
+  o.start();
+}
+
+function blip(f=200){
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+
+  o.frequency.value=f;
+  g.gain.value=0.05;
+
+  o.connect(g);
+  g.connect(audio.destination);
+
+  o.start();
+  o.stop(audio.currentTime+0.1);
+}
+
+wind();
+drone();
+
+/* ================= STAR SYSTEM ================= */
+function starReact(star){
+  const dx=(Math.random()-0.5)*20;
+  const dy=(Math.random()-0.5)*20;
+
+  star.style.transform=`translate(${dx}px,${dy}px) scale(1.4)`;
+  star.style.opacity="1";
+
+  setTimeout(()=>{
+    star.style.transform="translate(0px,0px) scale(1)";
+    star.style.opacity="0.8";
+  },800);
+
+  blip(300+Math.random()*200);
+}
+
+/* ================= LORE POPUPS ================= */
+function lore(text,x,y){
+  const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+  t.setAttribute("x",x);
+  t.setAttribute("y",y);
+  t.setAttribute("fill","#e7dcc7");
+  t.setAttribute("opacity","0.7");
+  t.textContent=text;
+
+  document.querySelector("svg").appendChild(t);
+
+  setTimeout(()=>t.remove(),5000);
+}
+
+/* ================= CLICK EVENTS ================= */
+document.querySelectorAll(".star").forEach(s=>{
+  s.onclick=()=>starReact(s);
+});
+
+document.getElementById("fire").onclick=()=>{
+  lore("🔥 fire remembers every traveler",450,420);
+  blip(300);
+};
+
+document.getElementById("tent").onclick=()=>{
+  lore("⛺ nomads sleep inside borrowed silence",420,260);
+  blip(120);
+};
+
+document.getElementById("man").onclick=()=>{
+  lore("🧍 he walks without destination",360,300);
+  blip(220);
+};
+
+</script>
+
+</body>
+</html>
